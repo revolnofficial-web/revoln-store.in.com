@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REVOLN Store - Luxury UPI Orders</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Montserrat', sans-serif; background:#0d0d0d; color:#fff; margin:0; padding:0; text-align:center;}
+h1 { color:#f4c542; margin:20px 0; font-weight:600;}
+.container { max-width:600px; margin:auto; padding:20px;}
+.product { background:#1a1a1a; padding:20px; border-radius:12px; margin-bottom:20px; box-shadow:0 4px 8px rgba(0,0,0,0.5);}
+.product img { max-width:100%; border-radius:12px;}
+.product h2 { color:#f4c542; margin:10px 0 5px 0; font-weight:600;}
+.product p { color:#ccc; margin:5px 0;}
+input, select, button { width:100%; padding:14px; margin:8px 0; border-radius:8px; border:none; font-size:16px;}
+input, select { background:#2b2b2b; color:#fff;}
+button { background:#f4c542; color:#0d0d0d; font-weight:600; cursor:pointer; transition:0.3s;}
+button:hover { background:#d4a521;}
+.invoice { background:#fff; color:#000; padding:20px; border-radius:12px; display:none; text-align:left; margin-top:20px; font-size:16px;}
+a { color:#0d0d0d; text-decoration:none; font-weight:600;}
+</style>
+</head>
+<body>
+
+<h1>REVOLN Store</h1>
+<div class="container">
+
+<!-- Products Section -->
+<div class="product">
+<img src="https://via.placeholder.com/400x300.png?text=Jet+Black+T-shirt" alt="Jet Black">
+<h2>Jet Black (Signature)</h2>
+<p>Base Price: ₹699 / Printed: ₹799</p>
+</div>
+
+<div class="product">
+<img src="https://via.placeholder.com/400x300.png?text=Off-White+T-shirt" alt="Off White">
+<h2>Off-White / Bone</h2>
+<p>Base Price: ₹699 / Printed: ₹799</p>
+</div>
+
+<div class="product">
+<img src="https://via.placeholder.com/400x300.png?text=Charcoal+Grey+T-shirt" alt="Charcoal Grey">
+<h2>Charcoal Grey</h2>
+<p>Base Price: ₹699 / Printed: ₹799</p>
+</div>
+
+<div class="product">
+<img src="https://via.placeholder.com/400x300.png?text=Olive+Green+T-shirt" alt="Olive Green">
+<h2>Olive Green (Muted)</h2>
+<p>Base Price: ₹699 / Printed: ₹799</p>
+</div>
+
+<!-- Order Form -->
+<form id="orderForm">
+<input type="text" id="name" placeholder="Full Name" required>
+<input type="tel" id="phone" placeholder="Phone Number" required>
+<input type="text" id="address" placeholder="Address" required>
+
+<select id="productSelect" required>
+<option value="">Select Product</option>
+<option value="Jet Black">Jet Black</option>
+<option value="Off-White / Bone">Off-White / Bone</option>
+<option value="Charcoal Grey">Charcoal Grey</option>
+<option value="Olive Green">Olive Green</option>
+</select>
+
+<select id="size" required>
+<option value="">Select Size</option>
+<option>M</option>
+<option>L</option>
+<option>XL</option>
+</select>
+
+<select id="type" required>
+<option value="">Select Type</option>
+<option value="Plain">Plain ₹699</option>
+<option value="Printed">Printed ₹799</option>
+</select>
+
+<button type="submit">Pay via Google Pay / UPI</button>
+</form>
+
+<!-- Invoice Section -->
+<div class="invoice" id="invoice">
+<h3>Order Invoice</h3>
+<p id="invoiceDetails"></p>
+<button onclick="window.print()">Print Invoice</button>
+<p>Click the link below to pay:</p>
+<a id="upiLink" href="" target="_blank"></a>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script>
+// Initialize EmailJS
+emailjs.init("YOUR_EMAILJS_USERID"); // Replace with your EmailJS User ID
+
+const UPI_ID = "9740949989@fam";
+
+document.getElementById('orderForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  
+  const name = document.getElementById('name').value;
+  const phone = document.getElementById('phone').value;
+  const address = document.getElementById('address').value;
+  const product = document.getElementById('productSelect').value;
+  const size = document.getElementById('size').value;
+  const type = document.getElementById('type').value;
+
+  if(!name || !phone || !address || !size || !product || !type){
+    alert("Please fill all details");
+    return;
+  }
+
+  const price = type === "Plain" ? 699 : 799;
+  const upiLink = `upi://pay?pa=${UPI_ID}&pn=REVOLN&am=${price}&cu=INR&tn=Payment for ${product} ${type}`;
+
+  // Show invoice on screen for printing
+  document.getElementById('invoice').style.display = "block";
+  document.getElementById('invoiceDetails').innerHTML =
+    `Name: ${name}<br>
+     Phone: ${phone}<br>
+     Address: ${address}<br>
+     Product: ${product}<br>
+     Size: ${size}<br>
+     Type: ${type}<br>
+     Price: ₹${price}`;
+
+  const link = document.getElementById('upiLink');
+  link.href = upiLink;
+  link.innerText = "Pay ₹" + price + " via Google Pay";
+
+  // Send email notification
+  emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+    customer_name: name,
+    customer_phone: phone,
+    customer_address: address,
+    product: product,
+    size: size,
+    type: type,
+    price: price
+  })
+  .then(function(response){
+    console.log('Email sent!', response.status, response.text);
+  }, function(error){
+    console.log('Email failed...', error);
+  });
+});
+</script>
+
+</body>
+  </html>
